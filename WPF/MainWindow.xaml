@@ -1,0 +1,53 @@
+﻿<Window x:Class="WPF.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WPF"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Label Content="Описание:" Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,5"/>
+        <TextBox x:Name="tbPrompt" Grid.Row="1" Grid.ColumnSpan="2" Height="60" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+        <Label Content="Стиль:" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,0,0,5"/>
+        <ComboBox x:Name="cbStyle" Grid.Row="4" Grid.ColumnSpan="2" Margin="0,0,0,10" Height="25" VerticalContentAlignment="Center">
+            <ComboBoxItem Content="Реализм" IsSelected="True"/>
+            <ComboBoxItem Content="Киберпанк"/>
+            <ComboBoxItem Content="Аниме"/>
+            <ComboBoxItem Content="3D-графика"/>
+        </ComboBox>
+
+        <Label Content="Палитра:" Grid.Row="5" Margin="0,0,0,5"/>
+        <ComboBox x:Name="cbPalitra" Grid.Row="6" Margin="0,10,10,10" Height="25" VerticalContentAlignment="Center">
+            <ComboBoxItem Content="Яркая" IsSelected="True"/>
+            <ComboBoxItem Content="Пастельная"/>
+            <ComboBoxItem Content="Чёрно-белая"/>
+        </ComboBox>
+
+        <Label Content="Соотношение сторон:" Grid.Row="5" Grid.Column="1" Margin="0,0,0,5"/>
+        <ComboBox x:Name="cbAspect" Grid.Row="6" Grid.Column="1" Margin="10,10,0,10" Height="25" VerticalContentAlignment="Center">
+            <ComboBoxItem Content="1:1" IsSelected="True"/>
+            <ComboBoxItem Content="16:9"/>
+            <ComboBoxItem Content="9:16"/>
+            <ComboBoxItem Content="4:3"/>
+        </ComboBox>
+
+        <Button x:Name="btnGenerate" Grid.Row="8" Grid.ColumnSpan="2" Height="40" Content="Сгенерировать" Click="Generate"/>
+    </Grid>
+</Window>
