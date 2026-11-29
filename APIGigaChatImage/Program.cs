@@ -1,9 +1,8 @@
-﻿using APIGigaChatImage.Models.Response;
+﻿using APIGigaChatImage.Classes;
+using APIGigaChatImage.Models.Response;
 using Newtonsoft.Json;
-using System;
 using System.Text;
 using System.Text.RegularExpressions;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace APIGigaChatImage
 {
@@ -28,6 +27,15 @@ namespace APIGigaChatImage
                 string Message = Console.ReadLine();
 
                 string img = await GenerateImage(Token, Message);
+
+                if (img != null)
+                {
+                    await DownloadImage(Token, img);
+                }
+                else
+                {
+                    Console.WriteLine("Картинка не была сгенерирована. (См. сообщение об ошибке выше)");
+                }
             }
         }
 
@@ -88,6 +96,7 @@ namespace APIGigaChatImage
                         model = "GigaChat",
                         messages = new[]
                         {
+                            new { role = "system", content = "Ты — художник. Твоя задача — генерировать изображения по запросу пользователя." },
                             new { role = "user", content = prompt }
                         },
                         function_call = "auto"
@@ -103,7 +112,9 @@ namespace APIGigaChatImage
 
                     if (Response.IsSuccessStatusCode)
                     {
-                        Match match = Regex.Match(ResponseContent, @"<img\s+src=""([^""]+)""");
+                        Console.WriteLine("\n[Ответ от GigaChat]: " + ResponseContent + "\n");
+
+                        Match match = Regex.Match(ResponseContent, @"<img\s+src=\\?""([^\\""]+)");
 
                         if (match.Success)
                         {
@@ -111,12 +122,13 @@ namespace APIGigaChatImage
                         }
                         else
                         {
+                            Console.WriteLine(ResponseContent);
                             return null;
                         }
                     }
                     else
                     {
-                        Console.WriteLine($"Ошибка запроса: {ResponseContent}");
+                        Console.WriteLine($"Ошибка HTTP: {Response.StatusCode}");
                         return null;
                     }
                 }
@@ -146,8 +158,13 @@ namespace APIGigaChatImage
 
                         string fileName = fileId + ".jpg";
 
-                        File.WriteAllBytes(fileName, imgByte);
-                        Console.WriteLine($"Картинка: {fileName}\n");
+                        string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                        string fullPath = Path.Combine(desktopPath, fileName);
+
+                        File.WriteAllBytes(fullPath, imgByte);
+                        Console.WriteLine($"Картинка: {fullPath}\n");
+
+                        WallpaperSetter.SetWallpaper(fullPath);
                     }
                 }
             }
