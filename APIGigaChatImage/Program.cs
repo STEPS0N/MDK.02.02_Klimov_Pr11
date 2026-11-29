@@ -1,5 +1,9 @@
 ﻿using APIGigaChatImage.Models.Response;
 using Newtonsoft.Json;
+using System;
+using System.Text;
+using System.Text.RegularExpressions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace APIGigaChatImage
 {
@@ -8,9 +12,23 @@ namespace APIGigaChatImage
         static string ClientId = "01a22642-9ba8-7940-8e5a-367773ff3310";
         static string AuthorisationKey = "MDFhMjI2NDItOWJhOC03OTQwLThlNWEtMzY3NzczZmYzMzEwOjMyMzFkOTQ1LTc3N2UtNDY5NC1iNGE3LTA0YjgxODhlMTM5Zg==";
 
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
-            Console.WriteLine("Hello, World!");
+            string Token = await GetToken(ClientId, AuthorisationKey);
+
+            if (Token == null)
+            {
+                Console.WriteLine("Не удалось получить токен");
+                return;
+            }
+
+            while (true)
+            {
+                Console.Write("Запрос: ");
+                string Message = Console.ReadLine();
+
+                string img = await GenerateImage(Token, Message);
+            }
         }
 
         public static async Task<string> GetToken(string rqUID, string bearer)
@@ -48,6 +66,61 @@ namespace APIGigaChatImage
                 }
             }
             return ReturnToken;
+        }
+
+        public static async Task<string> GenerateImage(string token, string prompt)
+        {
+            string Url = "https://gigachat.devices.sberbank.ru/api/v1/chat/completions";
+
+            using (HttpClientHandler Handler = new HttpClientHandler())
+            {
+                Handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+                using (HttpClient Client = new HttpClient(Handler))
+                {
+                    HttpRequestMessage Request = new HttpRequestMessage(HttpMethod.Post, Url);
+
+                    Request.Headers.Add("Accept", "application/json");
+                    Request.Headers.Add("Authorization", $"Bearer {token}");
+
+                    var data = new
+                    {
+                        model = "GigaChat",
+                        messages = new[]
+                        {
+                            new { role = "user", content = prompt }
+                        },
+                        function_call = "auto"
+                    };
+
+                    string JsonContent = JsonConvert.SerializeObject(data);
+
+                    Request.Content = new StringContent(JsonContent, Encoding.UTF8, "application/json");
+
+                    HttpResponseMessage Response = await Client.SendAsync(Request);
+
+                    string ResponseContent = await Response.Content.ReadAsStringAsync();
+
+                    if (Response.IsSuccessStatusCode)
+                    {
+                        Match match = Regex.Match(ResponseContent, @"<img\s+src=""([^""]+)""");
+
+                        if (match.Success)
+                        {
+                            return match.Groups[1].Value;
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Ошибка запроса: {ResponseContent}");
+                        return null;
+                    }
+                }
+            }
         }
     }
 }
