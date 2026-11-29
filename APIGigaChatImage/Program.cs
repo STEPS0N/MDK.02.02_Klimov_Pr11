@@ -122,5 +122,35 @@ namespace APIGigaChatImage
                 }
             }
         }
+
+        public static async Task DownloadImage(string token, string fileId)
+        {
+            string Url = $"https://gigachat.devices.sberbank.ru/api/v1/files/{fileId}/content";
+
+            using (HttpClientHandler Handler = new HttpClientHandler())
+            {
+                Handler.ServerCertificateCustomValidationCallback = (message, cert, chain, sslPolicyErrors) => true;
+
+                using (HttpClient Client = new HttpClient(Handler))
+                {
+                    HttpRequestMessage Request = new HttpRequestMessage(HttpMethod.Get, Url);
+
+                    Request.Headers.Add("Accept", "application/jpg");
+                    Request.Headers.Add("Authorization", $"Bearer {token}");
+
+                    HttpResponseMessage Response = await Client.SendAsync(Request);
+
+                    if (Response.IsSuccessStatusCode)
+                    {
+                        byte[] imgByte = await Response.Content.ReadAsByteArrayAsync();
+
+                        string fileName = fileId + ".jpg";
+
+                        File.WriteAllBytes(fileName, imgByte);
+                        Console.WriteLine($"Картинка: {fileName}\n");
+                    }
+                }
+            }
+        }
     }
 }
